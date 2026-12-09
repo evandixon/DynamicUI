@@ -10,9 +10,24 @@ namespace Mimeo.DynamicUI
 
     public class ListFieldDefinition<T> : FormFieldDefinition, IListFieldDefinition
     {
+        [Obsolete("Use overload with FormFieldType instead")]
         public ListFieldDefinition(Expression<Func<List<T>>> @for)
             : base(FormFieldType.List, LinqExtensions.Cast<List<T>, object?>(@for))
         {
+        }
+
+        public ListFieldDefinition(FormFieldType formFieldType, Expression<Func<List<T>>> @for)
+            : base(formFieldType, LinqExtensions.Cast<List<T>, object?>(@for))
+        {
+            switch (formFieldType)
+            {
+                case FormFieldType.Table:
+                case FormFieldType.SectionList:
+                case FormFieldType.ReorderableSectionList:
+                    break;
+                default:
+                    throw new ArgumentException("formFieldType must be Table, SectionList, or ReorderableSectionList", nameof(formFieldType));
+            }
         }
 
         public FormFieldType? ItemFormFieldType { get; set; }
@@ -41,6 +56,7 @@ namespace Mimeo.DynamicUI
             }
         }
 
+        [Obsolete("Differentiate using FormFieldType instead")]
         private ListFieldPresentationMode _presentationMode = ListFieldPresentationMode.Table;
 
         /// <summary>

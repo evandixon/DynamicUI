@@ -29,7 +29,14 @@
 
             @if (SupportsSearchText)
             {
-                <RadzenAutoComplete @bind-Value="@filterViewModel.SearchText" Data="@searchSuggestions" Placeholder="@lang.GetValueOrDefault("datafilter_searchtextplaceholder")" LoadData="@LoadSearchSuggestions" Change="@OnSearchChanged" Style="flex:1" InputType="search" />
+                @if (SupportsSearchAutoComplete)
+                {
+                    <RadzenAutoComplete @bind-Value="@filterViewModel.SearchText" Data="@searchSuggestions" Placeholder="@lang.GetValueOrDefault("datafilter_searchtextplaceholder")" LoadData="@LoadSearchSuggestions" Change="@OnSearchChanged" Style="flex:1" InputType="search" />
+                }
+                else
+                {
+                    <RadzenTextBox @bind-Value="@filterViewModel.SearchText" Change="OnSearchChanged" Placeholder="@lang.GetValueOrDefault("datafilter_searchtextplaceholder")" Style="flex:1" />
+                }
             }
 
             <RadzenDropDown @ref="addFilterDropdown"
@@ -80,12 +87,19 @@ Density="@Density">
                     </Template>
                 </CustomRadzenDataGridColumn>
             }
-            <RadzenDataGridColumn Visible="@GetActionsMenuVisibility()" TItem="GridItem" Property="Id" Title="@lang.GetValueOrDefault("actions")" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
+            <RadzenDataGridColumn Visible="@GetActionsMenuVisibility()" TItem="GridItem" Title="@lang.GetValueOrDefault("actions")" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
                 <Template Context="item">
                     <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25em">
                         @foreach (var action in CustomRowActions)
                         {
-                            <RadzenButton Click="@(args => @item.OnCustomAction(args, action))" MouseEnter="@(args => @item.OnCustomActionMouseEnter(args, action))" Icon="@action.Icon" Size="@MenuButtonSize" ButtonStyle="ButtonStyle.Base"></RadzenButton>
+                            if (action is CustomMenuButton actionButton)
+                            {
+                                <RadzenButton Click="@(args => @item.OnButtonCustomAction(args, actionButton))" MouseEnter="@(args => @item.OnCustomActionMouseEnter(args, action))" Icon="@action.Icon" Size="@MenuButtonSize" ButtonStyle="ButtonStyle.Base"></RadzenButton>
+                            }
+                            else if (action is CustomMenuLink actionLink)
+                            {
+                                <LinkButton Path="@actionLink.Path.Invoke(item.ListModel)" Target="@actionLink.Target?.Invoke(item.ListModel)" MouseEnter="@(args => @item.OnCustomActionMouseEnter(args, action))" Icon="@action.Icon" Size="@MenuButtonSize" ButtonStyle="ButtonStyle.Base" />
+                            }
                         }
 
                         @if (CanCopy)
@@ -111,5 +125,5 @@ Density="@Density">
     </Columns>
 </CustomRadzenDataGrid>
 
-<MediaQuery Media="@Breakpoints.LargeUp" @bind-Matches="IsLarge" />
-<MediaQuery Media="@Breakpoints.SmallDown" @bind-Matches="IsSmall" />
+<RadzenMediaQuery Query="(min-width: 992px)" Change="@(matches => IsLarge = matches)" />
+<RadzenMediaQuery Query="(max-width: 767.98px)" Change="@(matches => IsSmall = matches)" />

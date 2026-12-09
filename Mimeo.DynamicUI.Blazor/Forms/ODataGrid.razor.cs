@@ -84,7 +84,7 @@ public partial class ODataGrid
     public bool AllowView { get; set; } = true;
 
     [Parameter]
-    public List<CustomMenuItem> CustomRowActions { get; set; } = [];
+    public List<CustomMenuItemBase> CustomRowActions { get; set; } = [];
 
     /// <summary>
     /// For form fields of type <see cref="FormFieldType.Custom"/>, a dictionary matching form field property language keys to controls that can display them.
@@ -93,12 +93,16 @@ public partial class ODataGrid
     [Parameter]
     public Dictionary<string, Type> CustomFormFieldTypes { get; set; } = [];
 
+    [Parameter]
+    public EventCallback<DataQuery> OnQueryChanged { get; set; }
+
     private bool CanCreate => (Service?.SupportsCreate ?? false) && AllowCreate;
     private bool CanUpdate => (Service?.SupportsUpdate ?? false) && AllowUpdate;
     private bool CanCopy => (Service?.SupportsCopy ?? false) && AllowCopy;
     private bool CanDelete => (Service?.SupportsDelete ?? false) && AllowDelete;
     private bool CanView => (Service?.SupportsView ?? false) && AllowView;
     private bool SupportsSearchText => Service?.SupportsSearchText ?? false;
+    private bool SupportsSearchAutoComplete => Service?.SupportsSearchAutoComplete ?? false;
 
     private RadzenDataGrid<GridItem>? gridRef;
     private bool IsSmall;
@@ -126,6 +130,8 @@ public partial class ODataGrid
             throw new InvalidOperationException("gridRef has not yet been bound");
         }
 
+        // Clear the cached query so LoadData doesn't skip the request when the query is unchanged
+        previousQuery = null;
         await gridRef.Reload();
     }
 
@@ -210,18 +216,28 @@ public partial class ODataGrid
         }
 
         // Work around Radzen bug where it's not thread safe
-        args.Filters = args.Filters.ToList();
-        args.Sorts = args.Sorts.ToList();
+        args.Filters = args.Filters?.ToList() ?? [];
+        args.Sorts = args.Sorts?.ToList() ?? [];
 
         // The GridItem class is private to this control
         // Filters and sorts will be on a GridItem property,
         // but we need to feed the actual property to ListMethod()
         foreach (var filter in args.Filters)
         {
+            if (string.IsNullOrEmpty(filter.Property))
+            {
+                continue;
+            }
+
             filter.Property = filter.Property.Replace($"{nameof(GridItem.ListModel)}.", "").Replace($"{nameof(GridItem.ListModel)}/", "");
         }
         foreach (var orderBy in args.Sorts)
         {
+            if (string.IsNullOrEmpty(orderBy.Property))
+            {
+                continue;
+            }
+
             orderBy.Property = orderBy.Property.Replace($"{nameof(GridItem.ListModel)}.", "").Replace($"{nameof(GridItem.ListModel)}/", "");
         }
         searchModel ??= await taskRunningService.Run(() => Service.GetSearchModel());
@@ -248,6 +264,8 @@ public partial class ODataGrid
         });
 
         previousQuery = query.Clone();
+
+        await OnQueryChanged.InvokeAsync(previousQuery);
     }
 
     private async Task LoadSearchSuggestions(LoadDataArgs args)
@@ -307,8 +325,7 @@ public partial class ODataGrid
 
             if (gridRef != null)
             {
-                previousQuery = null;
-                await gridRef.Reload();
+                await Reload();
             }
         }
     }
@@ -354,7 +371,7 @@ public partial class ODataGrid
 
             if (gridRef != null)
             {
-                await gridRef.Reload();
+                await Reload();
             }
         }
     }
@@ -379,7 +396,7 @@ public partial class ODataGrid
 
         if (gridRef != null)
         {
-            await gridRef.Reload();
+            await Reload();
         }
     }
 
@@ -400,8 +417,7 @@ public partial class ODataGrid
     {
         if (gridRef != null)
         {
-            gridRef.Reset();
-            await gridRef.Reload();
+            await gridRef.FirstPage(true);
         }
     }
 
@@ -409,8 +425,7 @@ public partial class ODataGrid
     {
         if (gridRef != null)
         {
-            gridRef.Reset();
-            await gridRef.Reload();
+            await gridRef.FirstPage(true);
         }
     }
 
@@ -418,7 +433,7 @@ public partial class ODataGrid
     {
         if (gridRef != null)
         {
-            await gridRef.Reload();
+            await Reload();
         }
     }
 
@@ -428,7 +443,7 @@ public partial class ODataGrid
     }
     private bool GetActionsMenuVisibility()
     {
-        return CanCopy || CanUpdate || CanView || CanDelete;
+        return CanCopy || CanUpdate || CanView || CanDelete || CustomRowActions.Any();
     }
 
     private GridItem CreateGridItem(ViewModel listModel)
@@ -457,11 +472,11 @@ public partial class ODataGrid
         public Func<ViewModel, Task> ViewRow { get; set; } = default!;
         public Action<ElementReference, string> ShowTooltip { get; set; } = default!;
 
-        public async Task OnCustomAction(MouseEventArgs _, CustomMenuItem customMenuItem)
+        public async Task OnButtonCustomAction(MouseEventArgs _, CustomMenuButton customMenuItem)
         {
             await customMenuItem.Callback.InvokeAsync(ListModel);
         }
-        public void OnCustomActionMouseEnter(ElementReference element, CustomMenuItem customMenuItem) => ShowTooltip(element, customMenuItem.Name);
+        public void OnCustomActionMouseEnter(ElementReference element, CustomMenuItemBase customMenuItem) => ShowTooltip(element, customMenuItem.Name);
 
         public async Task OnEditClick(MouseEventArgs _) => await EditRow(ListModel);
         public void OnEditMouseEnter(ElementReference element) => ShowTooltip(element, "edit");

@@ -250,6 +250,7 @@ namespace Mimeo.DynamicUI
             }.WithCustomLanguageKey(customLanguageKey);
         }
 
+        [Obsolete("Use Table(...), SectionList(...), or ReorderableSectionList(...) instead")]
         public FormFieldDefinition FormField<T>(Expression<Func<List<T>>> @for, bool readOnly = false, bool sortable = true, bool collapsed = false, SortDirection defaultSort = SortDirection.None, bool filterable = true, string? customLanguageKey = null, Func<T>? newItemCreator = null, ListFieldPresentationMode? mode = null)
         {
             return new ListFieldDefinition<T>(@for)
@@ -264,6 +265,7 @@ namespace Mimeo.DynamicUI
             }.WithCustomLanguageKey(customLanguageKey);
         }
 
+        [Obsolete("Use Table(...), SectionList(...), or ReorderableSectionList(...) instead")]
         public FormFieldDefinition FormField<TViewModel>(Expression<Func<List<TViewModel>>> @for, Func<TViewModel, FormFieldDefinition> headerField, bool readOnly = false, bool sortable = true, bool collapsed = false, SortDirection defaultSort = SortDirection.None, bool filterable = true, string? customLanguageKey = null, Func<TViewModel>? newItemCreator = null, ListFieldPresentationMode? mode = null)
         {
             return new ListFieldDefinition<TViewModel>(@for)
@@ -275,6 +277,87 @@ namespace Mimeo.DynamicUI
                 Filterable = filterable,
                 NewItemCreator = newItemCreator,
                 PresentationMode = mode ?? ListFieldPresentationMode.ReorderableSectionList,
+                HeaderField = headerField
+            }.WithCustomLanguageKey(customLanguageKey);
+        }
+
+        public FormFieldDefinition Table<T>(Expression<Func<List<T>>> @for, bool readOnly = false, bool sortable = true, bool collapsed = false, SortDirection defaultSort = SortDirection.None, bool filterable = true, string? customLanguageKey = null, Func<T>? newItemCreator = null)
+        {
+            return new ListFieldDefinition<T>(FormFieldType.Table, @for)
+            {
+                ReadOnly = readOnly,
+                Sortable = sortable,
+                Collapsed = collapsed,
+                DefaultSortDirection = defaultSort,
+                Filterable = filterable,
+                NewItemCreator = newItemCreator
+            }.WithCustomLanguageKey(customLanguageKey);
+        }
+
+        public FormFieldDefinition Table<TViewModel>(Expression<Func<List<TViewModel>>> @for, Func<TViewModel, FormFieldDefinition> headerField, bool readOnly = false, bool sortable = true, bool collapsed = false, SortDirection defaultSort = SortDirection.None, bool filterable = true, string? customLanguageKey = null, Func<TViewModel>? newItemCreator = null)
+        {
+            return new ListFieldDefinition<TViewModel>(FormFieldType.Table, @for)
+            {
+                ReadOnly = readOnly,
+                Sortable = sortable,
+                Collapsed = collapsed,
+                DefaultSortDirection = defaultSort,
+                Filterable = filterable,
+                NewItemCreator = newItemCreator,
+                HeaderField = headerField
+            }.WithCustomLanguageKey(customLanguageKey);
+        }
+
+        public FormFieldDefinition SectionList<T>(Expression<Func<List<T>>> @for, bool readOnly = false, bool sortable = true, bool collapsed = false, SortDirection defaultSort = SortDirection.None, bool filterable = true, string? customLanguageKey = null, Func<T>? newItemCreator = null)
+        {
+            return new ListFieldDefinition<T>(FormFieldType.SectionList, @for)
+            {
+                ReadOnly = readOnly,
+                Sortable = sortable,
+                Collapsed = collapsed,
+                DefaultSortDirection = defaultSort,
+                Filterable = filterable,
+                NewItemCreator = newItemCreator
+            }.WithCustomLanguageKey(customLanguageKey);
+        }
+
+        public FormFieldDefinition SectionList<TViewModel>(Expression<Func<List<TViewModel>>> @for, Func<TViewModel, FormFieldDefinition> headerField, bool readOnly = false, bool sortable = true, bool collapsed = false, SortDirection defaultSort = SortDirection.None, bool filterable = true, string? customLanguageKey = null, Func<TViewModel>? newItemCreator = null)
+        {
+            return new ListFieldDefinition<TViewModel>(FormFieldType.SectionList, @for)
+            {
+                ReadOnly = readOnly,
+                Sortable = sortable,
+                Collapsed = collapsed,
+                DefaultSortDirection = defaultSort,
+                Filterable = filterable,
+                NewItemCreator = newItemCreator,
+                HeaderField = headerField
+            }.WithCustomLanguageKey(customLanguageKey);
+        }
+
+        public FormFieldDefinition ReorderableSectionList<T>(Expression<Func<List<T>>> @for, bool readOnly = false, bool sortable = true, bool collapsed = false, SortDirection defaultSort = SortDirection.None, bool filterable = true, string? customLanguageKey = null, Func<T>? newItemCreator = null)
+        {
+            return new ListFieldDefinition<T>(FormFieldType.ReorderableSectionList, @for)
+            {
+                ReadOnly = readOnly,
+                Sortable = sortable,
+                Collapsed = collapsed,
+                DefaultSortDirection = defaultSort,
+                Filterable = filterable,
+                NewItemCreator = newItemCreator
+            }.WithCustomLanguageKey(customLanguageKey);
+        }
+
+        public FormFieldDefinition ReorderableSectionList<TViewModel>(Expression<Func<List<TViewModel>>> @for, Func<TViewModel, FormFieldDefinition> headerField, bool readOnly = false, bool sortable = true, bool collapsed = false, SortDirection defaultSort = SortDirection.None, bool filterable = true, string? customLanguageKey = null, Func<TViewModel>? newItemCreator = null)
+        {
+            return new ListFieldDefinition<TViewModel>(FormFieldType.ReorderableSectionList, @for)
+            {
+                ReadOnly = readOnly,
+                Sortable = sortable,
+                Collapsed = collapsed,
+                DefaultSortDirection = defaultSort,
+                Filterable = filterable,
+                NewItemCreator = newItemCreator,
                 HeaderField = headerField
             }.WithCustomLanguageKey(customLanguageKey);
         }

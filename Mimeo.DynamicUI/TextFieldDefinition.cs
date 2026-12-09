@@ -41,7 +41,7 @@ namespace Mimeo.DynamicUI
         /// <summary>
         /// An optional set of values that can be selected as a combobox. Requires <see cref="TextType"/> to be <see cref="DynamicUI.TextType.SingleLine"/>.
         /// </summary>
-        public List<string>? Items 
+        public List<string>? Items
         {
             get => _items;
             set

@@ -4,7 +4,6 @@ using Mimeo.DynamicUI.Blazor.Extensions;
 using Mimeo.DynamicUI.Data;
 using Mimeo.DynamicUI.Data.OData;
 using Radzen;
-using System.Reflection;
 
 namespace Mimeo.DynamicUI.Blazor.Controls
 {
@@ -18,6 +17,9 @@ namespace Mimeo.DynamicUI.Blazor.Controls
 
         [Parameter]
         public string? Id { get; set; }
+
+        [Parameter]
+        public string? Name { get; set; }
 
         [Parameter]
         public TValue? Value { get; set; }
@@ -137,7 +139,6 @@ namespace Mimeo.DynamicUI.Blazor.Controls
             }
 
             isLoading = true;
-            StateHasChanged();
 
             try
             {
@@ -208,7 +209,6 @@ namespace Mimeo.DynamicUI.Blazor.Controls
             finally
             {
                 isLoading = false;
-                StateHasChanged();
             }
         }
 
@@ -290,6 +290,9 @@ namespace Mimeo.DynamicUI.Blazor.Controls
         {
             Value = value;
             await ValueChanged.InvokeAsync(value);
+
+            gridSelectedItem = null;
+            await LoadSelectedItems(gridItems.Select(g => g.ListModel));
         }
 
         private async Task OnValuesChanged(IEnumerable<TValue?>? values)
@@ -397,7 +400,7 @@ namespace Mimeo.DynamicUI.Blazor.Controls
             return (await ItemSource.GetModels(new DataQuery
             {
                 Filters = [
-                    new DataQueryFilter(new DataFieldDefinition(ValueField), DataFilterOperator.In, valuesSet)
+                    new DataQueryFilter(new DataFieldDefinition(ValueField), DataFilterOperator.In, valuesSet) { IgnoreCase = false }
                 ],
                 Top = valuesSet.Count
             })).Value?.ToList() ?? [];

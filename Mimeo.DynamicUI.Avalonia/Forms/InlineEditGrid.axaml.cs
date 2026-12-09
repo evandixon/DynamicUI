@@ -109,21 +109,22 @@ public partial class InlineEditGrid : UserControl
         var item = NewItemCreator!.Invoke();
         if (item == null)
         {
-            //TheDataGrid.Columns.Clear();
             return;
         }
+
         var columns = new List<DataGridColumn>();
         foreach (var formField in item.GetListForm().Values)
         {
             var headerKey = formField.LanguageKey;
-            var header = _localizeConverter?.Convert(headerKey, typeof(string), null, CultureInfo.CurrentCulture);
-            //var column = new TextColumn<ViewModel, TValue>();
-            var template = new FuncDataTemplate<ViewModel>((v, n) => new DynamicField
+            var column = new TreeDataGridTemplateColumn
             {
-                ViewModel = v,
-                FormField = formField
-            });
-            var column = new TemplateColumn<ViewModel>(header, template);
+                Header = _localizeConverter?.Convert(headerKey, typeof(string), null, CultureInfo.CurrentCulture),
+                CellTemplate = new FuncDataTemplate<ViewModel>((v, n) => new DynamicField
+                {
+                    ViewModel = v,
+                    FormField = formField
+                })
+            };
             FlatTreeDataGridSource.Columns.Add(column);
         }
     }

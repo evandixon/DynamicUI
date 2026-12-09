@@ -120,7 +120,12 @@ namespace Mimeo.DynamicUI.Data.OData
                         DataFilterOperator.GreaterThan,
                         DataFilterOperator.GreaterThanOrEquals
                     };
+#pragma warning disable CS0618 // Type or member is obsolete (Justification: Backwards compatibility)
                 case FormFieldType.List:
+#pragma warning restore CS0618 // Type or member is obsolete
+                case FormFieldType.Table:
+                case FormFieldType.SectionList:
+                case FormFieldType.ReorderableSectionList:
                     var sampleItem = (filter.FormFieldDefinition as IListFieldDefinition)?.CreateNewItem();
                     if (sampleItem is ViewModel)
                     {
@@ -292,11 +297,11 @@ namespace Mimeo.DynamicUI.Data.OData
             {
                 if (ignoreCase)
                 {
-                    propertyValueString = $"'{propertyValueString.ToLower()}'";
+                    propertyValueString = $"'{EscapeODataString(propertyValueString.ToLower())}'";
                 }
                 else
                 {
-                    propertyValueString = $"'{propertyValueString}'";
+                    propertyValueString = $"'{EscapeODataString(propertyValueString)}'";
                 }
 
                 if (!string.IsNullOrEmpty(propertyValueString) && @operator == DataFilterOperator.Contains)
@@ -342,8 +347,8 @@ namespace Mimeo.DynamicUI.Data.OData
             else if (propertyValue is IEnumerable<string> propertyValueEnumerable)
             {
                 string propertyValueExpression = ignoreCase
-                    ? $"({string.Join(",", propertyValueEnumerable.Select(v => $"'{v.ToLower()}'"))})"
-                    : $"({string.Join(",", propertyValueEnumerable.Select(v => $"'{v}'"))})";
+                    ? $"({string.Join(",", propertyValueEnumerable.Select(v => $"'{EscapeODataString(v.ToLower())}'"))})"
+                    : $"({string.Join(",", propertyValueEnumerable.Select(v => $"'{EscapeODataString(v)}'"))})";
 
                 if (@operator == DataFilterOperator.In)
                 {
@@ -372,11 +377,11 @@ namespace Mimeo.DynamicUI.Data.OData
             var enumerableValue = ((IEnumerable)(propertyValue != null ? propertyValue : Enumerable.Empty<object>())).AsQueryable();
 
             var enumerableValueAsString = "(" + string.Join(",",
-                (enumerableValue.ElementType == typeof(string) ? enumerableValue.Cast<string>().Select(i => $@"'{i}'").Cast<object>() : enumerableValue.Cast<object>())) + ")";
+                (enumerableValue.ElementType == typeof(string) ? enumerableValue.Cast<string>().Select(i => $@"'{EscapeODataString(i)}'").Cast<object>() : enumerableValue.Cast<object>())) + ")";
 
             var enumerableValueAsStringOrForAny = string.Join(" or ",
                 (enumerableValue.ElementType == typeof(string)
-                    ? enumerableValue.Cast<string>().Select(i => $@"i eq '{i}'").Cast<object>()
+                    ? enumerableValue.Cast<string>().Select(i => $@"i eq '{EscapeODataString(i)}'").Cast<object>()
                     : enumerableValue.Cast<object>().Select(i => $@"i eq {i}").Cast<object>()));
 
             if (enumerableValue.Any() && @operator == DataFilterOperator.Contains)
@@ -403,7 +408,7 @@ namespace Mimeo.DynamicUI.Data.OData
             {
                 return "(" + string.Join(" and ",
                                (enumerableValue.ElementType == typeof(string)
-                                   ? enumerableValue.Cast<string>().Select(i => $@"{property}/any(i: i eq '{i}')").Cast<object>()
+                                   ? enumerableValue.Cast<string>().Select(i => $@"{property}/any(i: i eq '{EscapeODataString(i)}')").Cast<object>()
                                    : enumerableValue.Cast<object>().Select(i => $@"{property}/any(i: i eq {i})").Cast<object>()))
                            + ")";
             }
@@ -412,7 +417,7 @@ namespace Mimeo.DynamicUI.Data.OData
             {
                 return "not (" + string.Join(" and ",
                                    (enumerableValue.ElementType == typeof(string)
-                                       ? enumerableValue.Cast<string>().Select(i => $@"{property}/any(i: i eq '{i}')").Cast<object>()
+                                       ? enumerableValue.Cast<string>().Select(i => $@"{property}/any(i: i eq '{EscapeODataString(i)}')").Cast<object>()
                                        : enumerableValue.Cast<object>().Select(i => $@"{property}/any(i: i eq {i})").Cast<object>()))
                                + ")";
             }
@@ -530,11 +535,11 @@ namespace Mimeo.DynamicUI.Data.OData
 
         protected string GetODataValue(object value)
         {
-            ArgumentNullException.ThrowIfNull(nameof(value));
+            if (value == null) throw new ArgumentNullException(nameof(value));
 
             return value switch
             {
-                string => $"'{value}'",
+                string stringValue => $"'{EscapeODataString(stringValue)}'",
                 DateTimeOffset dateTimeOffset => dateTimeOffset.UtcDateTime.ToString("o"),
                 DateTime dateTime => dateTime.ToString("o"),
                 _ => value.ToString()!
@@ -595,6 +600,14 @@ namespace Mimeo.DynamicUI.Data.OData
                 default:
                     return false;
             }
+        }
+
+        /// <summary>
+        /// Escapes a value for use inside a single-quoted OData string literal
+        /// </summary>
+        protected static string EscapeODataString(string value)
+        {
+            return value.Replace("'", "''");
         }
 
         protected static string? GetValueAsString(object? value)
