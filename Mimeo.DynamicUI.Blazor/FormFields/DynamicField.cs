@@ -30,7 +30,8 @@ public class DynamicField : ComponentBase
         { FormFieldType.SectionList, typeof(ListField<>) },
         { FormFieldType.ReorderableSectionList, typeof(ListField<>) },
         { FormFieldType.Nullable, typeof(NullableFormField) },
-        { FormFieldType.Guid, typeof(GuidFormField) }
+        { FormFieldType.Guid, typeof(GuidFormField) },
+        { FormFieldType.Section, typeof(SectionFormField) }
     };
 
     [Parameter]
@@ -117,9 +118,13 @@ public class DynamicField : ComponentBase
         {
             builder.AddAttribute(5, nameof(FormFieldBase<object>.Disabled), Disabled);
         }
+        if (CustomFormFieldTypes != null)
+        {
+            builder.AddAttribute(6, nameof(FormFieldBase<object>.CustomFormFieldTypes), CustomFormFieldTypes);
+        }
         if (!string.IsNullOrEmpty(Class))
         {
-            builder.AddAttribute(6, "class", Class);
+            builder.AddAttribute(7, "class", Class);
         }
         builder.CloseComponent();
     }
