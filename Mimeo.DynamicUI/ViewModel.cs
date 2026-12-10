@@ -1,5 +1,4 @@
-﻿using Mimeo.DynamicUI.Data;
-using Mimeo.DynamicUI.Extensions;
+﻿using Mimeo.DynamicUI.Extensions;
 using System.ComponentModel;
 using System.Linq.Expressions;
 
@@ -8,6 +7,11 @@ namespace Mimeo.DynamicUI
     public abstract class ViewModel : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
+
+        /// <summary>
+        /// Name of the view model, for use in contexts such as a tabs control (see <see cref="FormFieldType.Tabs"/>.
+        /// </summary>
+        public virtual string? Name { get; }
 
         protected void RaisePropertyChanged(string propertyName)
         {

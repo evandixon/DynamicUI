@@ -1,0 +1,29 @@
+﻿@using Mimeo.DynamicUI.Extensions
+@inherits FormFieldBase<List<ViewModel>>
+
+<RadzenTabs TabPosition="@TabPosition">
+    <Tabs>
+        @foreach (var viewModel in Value ?? [])
+        {
+            <RadzenTabsItem Text="@(!string.IsNullOrWhiteSpace(viewModel.Name) ? lang[viewModel.Name] : viewModel.GetType().Name)">
+                <DynamicEditForm ShowSubmitButton="false" ViewModel="@viewModel" CustomFormFieldTypes="CustomFormFieldTypes" />
+            </RadzenTabsItem>
+        }
+    </Tabs>
+</RadzenTabs>
+
+@code {
+
+    private TabsFieldDefinition? TabsDefinition => (TabsFieldDefinition?)Definition;
+
+    private Radzen.TabPosition TabPosition => TabsDefinition?.TabPosition switch
+    {
+        TabsFieldDefinition.TabPositionValue.Top => Radzen.TabPosition.Top,
+        TabsFieldDefinition.TabPositionValue.TopRight => Radzen.TabPosition.TopRight,
+        TabsFieldDefinition.TabPositionValue.Left => Radzen.TabPosition.Left,
+        TabsFieldDefinition.TabPositionValue.Right => Radzen.TabPosition.Right,
+        TabsFieldDefinition.TabPositionValue.Bottom => Radzen.TabPosition.Bottom,
+        TabsFieldDefinition.TabPositionValue.BottomRight => Radzen.TabPosition.BottomRight,
+        _ => Radzen.TabPosition.Top
+    };
+}

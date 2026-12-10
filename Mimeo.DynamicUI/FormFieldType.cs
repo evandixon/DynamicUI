@@ -72,6 +72,11 @@
         ReorderableSectionList,
 
         /// <summary>
+        /// Presents a list of items or view models as a tabs control
+        /// </summary>
+        Tabs,
+
+        /// <summary>
         /// Presents another form field, wrapped with a checkbox that is meant to indicate whether the value is null
         /// </summary>
         Nullable,

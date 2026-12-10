@@ -17,7 +17,7 @@ namespace Mimeo.DynamicUI
         /// <summary>
         /// The user-friendly display name of the item
         /// </summary>
-        public string Name { get; }
+        public override string Name { get; }
 
         /// <summary>
         /// The value of the item

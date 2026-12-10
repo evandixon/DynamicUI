@@ -19,6 +19,11 @@ namespace Mimeo.DynamicUI
         public ListFieldDefinition(FormFieldType formFieldType, Expression<Func<List<T>>> @for)
             : base(formFieldType, LinqExtensions.Cast<List<T>, object?>(@for))
         {
+            ValidateFormFieldType(formFieldType);
+        }
+
+        protected virtual void ValidateFormFieldType(FormFieldType formFieldType)
+        {
             switch (formFieldType)
             {
                 case FormFieldType.Table:

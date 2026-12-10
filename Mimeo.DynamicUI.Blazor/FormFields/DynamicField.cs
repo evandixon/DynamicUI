@@ -31,7 +31,8 @@ public class DynamicField : ComponentBase
         { FormFieldType.ReorderableSectionList, typeof(ListField<>) },
         { FormFieldType.Nullable, typeof(NullableFormField) },
         { FormFieldType.Guid, typeof(GuidFormField) },
-        { FormFieldType.Section, typeof(SectionFormField) }
+        { FormFieldType.Section, typeof(SectionFormField) },
+        { FormFieldType.Tabs, typeof(TabsField) }
     };
 
     [Parameter]
