@@ -191,7 +191,7 @@ namespace Mimeo.DynamicUI.Demo.Shared.ViewModels
             yield return Table(() => SimpleModelList);
 
             // but for sufficiently large view models, a section list is easier on the user
-            yield return SectionList(() => AdvancedModelList, m => m.FormField(() => m.Property1));
+            yield return SectionList(() => AdvancedModelList);
 
             yield return new SingleSelectDropDownFormFieldDefinition(() => RelatedModelId, relatedModelsSource, FormField(() => Name), idField);
             yield return new MultiSelectDropDownFormFieldDefinition(() => RelatedModelIds, relatedModelsSource, FormField(() => Name), idField);
@@ -280,7 +280,7 @@ namespace Mimeo.DynamicUI.Demo.Shared.ViewModels
             }
         }
 
-        public class AdvancedSubViewModel : ViewModel
+        public class AdvancedSubViewModel : SectionViewModel
         {
             public string? Property1
             {
@@ -305,6 +305,8 @@ namespace Mimeo.DynamicUI.Demo.Shared.ViewModels
             private int _property2;
 
             public List<string> SubList { get; set; } = [];
+
+            public override FormFieldDefinition? HeaderFormField => FormField(() => Property1);
 
             protected override IEnumerable<FormFieldDefinition> GetEditFormFields()
             {

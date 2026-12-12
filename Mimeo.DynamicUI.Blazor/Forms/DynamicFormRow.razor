@@ -43,7 +43,7 @@
 <div class="dynamic-form-row">
     @if (FormField?.IsVisible == true || For != null)
     {
-        @if (HideFieldName)
+        @if (HideFieldName || ViewModel?.HideFieldNames == true)
         {
             <RadzenRow>
                 <RadzenColumn>

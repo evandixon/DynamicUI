@@ -5,54 +5,44 @@
 @typeparam T
 @inherits FormFieldBase<List<T>>
 
+@{
+    RenderFragment renderSectionItem(T item) =>
+    @<text>
+        @{
+            var viewModel = item as ViewModel ?? throw new NotSupportedException($"{ListDefinition?.Type} only supports listing View Models");
+            var sectionViewModel = item as SectionViewModel;
+#pragma warning disable CS0618 // Type or member is obsolete (Justification: Backwards compatibility)
+            var headerField = sectionViewModel?.HeaderFormField ?? ListDefinition?.HeaderField?.Invoke(item);
+#pragma warning restore CS0618
+        }
+        <CollapsableFieldset>
+            <HeaderTemplate>
+                <SectionHeader ViewModel="viewModel" HeaderField="headerField" HeaderName="@(sectionViewModel?.HeaderName)" ReadOnly="ReadOnly" CustomFormFieldTypes="CustomFormFieldTypes" />
+            </HeaderTemplate>
+            <ChildContent>
+                @if (ReadOnly)
+                {
+                    <DynamicView ViewModel="viewModel" CustomFormFieldTypes="CustomFormFieldTypes" />
+                }
+                else
+                {
+                    <DynamicEditForm ViewModel="viewModel" ShowSubmitButton="false" ShowDeleteButton="true" OnDelete="() => OnDelete(item)" CustomFormFieldTypes="CustomFormFieldTypes" />
+                }
+            </ChildContent>
+        </CollapsableFieldset>
+    </text>;
+}
+
 @if (!wrapInViewModel && ListDefinition?.Type == FormFieldType.SectionList)
 {
-    if (ReadOnly)
+    <RadzenStack Orientation="Orientation.Vertical" Gap="1em">
+        @foreach (var item in Value ?? [])
+        {
+            @renderSectionItem(item)
+        }
+    </RadzenStack>
+    @if (!ReadOnly)
     {
-        <RadzenStack Orientation="Orientation.Vertical" Gap="1em">
-            @foreach (var item in Value ?? [])
-            {
-                var viewModel = item as ViewModel ?? throw new NotSupportedException("ReorderableSectionList only supports listing View Models");
-                    <CollapsableFieldset>
-                        <HeaderTemplate>
-                            @if (ListDefinition.HeaderField != null)
-                            {
-                                var headerField = ListDefinition.HeaderField(item);
-
-                                <span style="margin-right:1em" title="@lang.GetPropertyDescription(headerField)">@lang.GetPropertyName(headerField):</span>
-                                <DynamicField ViewModel="viewModel" FormField="headerField" ReadOnly="ReadOnly" />
-                            }
-                        </HeaderTemplate>
-                        <ChildContent>
-                            <DynamicView ViewModel="viewModel" />
-                        </ChildContent>
-                    </CollapsableFieldset>
-            }
-        </RadzenStack>
-    }
-    else
-    {
-        <RadzenStack Orientation="Orientation.Vertical" Gap="1em">
-            @foreach (var item in Value ?? [])
-            {
-                var viewModel = item as ViewModel ?? throw new NotSupportedException("ReorderableSectionList only supports listing View Models");
-
-                <CollapsableFieldset>
-                    <HeaderTemplate>
-                        @if (ListDefinition.HeaderField != null)
-                        {
-                            var headerField = ListDefinition.HeaderField(item);
-
-                            <span style="margin-right:1em" title="@lang.GetPropertyDescription(headerField)">@lang.GetPropertyName(headerField):</span>
-                            <DynamicField ViewModel="viewModel" FormField="headerField" ReadOnly="ReadOnly" />
-                        }
-                    </HeaderTemplate>
-                    <ChildContent>
-                        <DynamicEditForm ViewModel="viewModel" ShowSubmitButton="false" ShowDeleteButton="true" OnDelete="() => OnDelete(item)" />
-                    </ChildContent>
-                </CollapsableFieldset>
-            }
-        </RadzenStack>
         <RadzenButton Icon="add_circle_outline" style="margin-top:1em;margin-bottom:1em;" Text="@lang.GetValueOrDefault("add")" Click="() => OnCreate(CreateViewModel())" />
     }
 }
@@ -63,22 +53,7 @@ else if (!wrapInViewModel && ListDefinition?.Type == FormFieldType.ReorderableSe
         <RadzenStack Orientation="Orientation.Vertical" Gap="1em">
             @foreach (var item in Value ?? [])
             {
-                var viewModel = item as ViewModel ?? throw new NotSupportedException("ReorderableSectionList only supports listing View Models");
-
-                <CollapsableFieldset>
-                    <HeaderTemplate>
-                        @if (ListDefinition.HeaderField != null)
-                        {
-                            var headerField = ListDefinition.HeaderField(item);
-
-                            <span style="margin-right:1em" title="@lang.GetPropertyDescription(headerField)">@lang.GetPropertyName(headerField):</span>
-                            <DynamicField ViewModel="viewModel" FormField="headerField" ReadOnly="ReadOnly" />
-                        }
-                    </HeaderTemplate>
-                    <ChildContent>
-                        <DynamicView ViewModel="viewModel" />
-                    </ChildContent>
-                </CollapsableFieldset>
+                @renderSectionItem(item)
             }
         </RadzenStack>
     }
@@ -86,24 +61,7 @@ else if (!wrapInViewModel && ListDefinition?.Type == FormFieldType.ReorderableSe
     {
         <ReorderList Items="Value">
             <ItemTemplate Context="item">
-                @{
-                    var viewModel = item as ViewModel ?? throw new NotSupportedException("ReorderableSectionList only supports listing View Models");
-                }
-
-                <CollapsableFieldset>
-                    <HeaderTemplate>
-                        @if (ListDefinition.HeaderField != null)
-                        {
-                            var headerField = ListDefinition.HeaderField(item);
-
-                            <span style="margin-right:1em" title="@lang.GetPropertyDescription(headerField)">@lang.GetPropertyName(headerField):</span>
-                            <DynamicField ViewModel="viewModel" FormField="headerField" ReadOnly="ReadOnly" />
-                        }
-                    </HeaderTemplate>
-                    <ChildContent>
-                        <DynamicEditForm ViewModel="viewModel" ShowSubmitButton="false" ShowDeleteButton="true" OnDelete="() => OnDelete(item)" />
-                    </ChildContent>
-                </CollapsableFieldset>
+                @renderSectionItem(item)
             </ItemTemplate>
         </ReorderList>
 
